@@ -45,8 +45,9 @@ bun link          # installs `swarm` globally on PATH
 # Set your Cheaper Inference API key (or save to ~/.config/agent-swarms/env with chmod 600)
 export CHEAPER_INFERENCE_API_KEY="ci_live_..."
 
-# Run a swarm via CLI (defaults to hybrid-best on beam-free)
+# Run a swarm via CLI (defaults to hybrid-best on the free chat model with the most tokens served in 24h)
 swarm list
+swarm models      # free chat models and their platform-wide 24-hour ranks
 swarm run --prompt "Solve X..." --verify-cmd "bun run verify.ts {file}" --out result.txt
 swarm run --prompt "Find every contradiction..." --docs-dir ./docs --out brief.md
 

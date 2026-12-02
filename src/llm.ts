@@ -35,6 +35,26 @@ export function getApiKey(): string {
   throw new Error(`Missing CHEAPER_INFERENCE_API_KEY (env or ${ENV_PATH})`);
 }
 
+interface CatalogModel {
+  id: string;
+  is_free: boolean;
+  type: string;
+  supported_endpoints: string[];
+}
+
+export async function getFreeChatModelIds(): Promise<string[]> {
+  const response = await fetch("https://api.cheaperinference.com/v1/models?free=true&type=text", {
+    headers: { authorization: `Bearer ${getApiKey()}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`Cheaper Inference model catalog returned HTTP ${response.status}`);
+  const { data } = await response.json() as { data: CatalogModel[] };
+  const ids = data.filter(model => model.is_free === true && model.type === "text"
+    && model.supported_endpoints?.includes("/v1/chat/completions")).map(model => model.id);
+  for (const id of ids) PRICING[id] = { in: 0, out: 0 };
+  return ids;
+}
+
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
   content: string;

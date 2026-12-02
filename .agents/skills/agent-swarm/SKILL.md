@@ -5,7 +5,7 @@ description: Use when a task benefits from parallel exploration, continuous opti
 
 # Agent Swarm (`swarm`)
 
-You are the **orchestrator** (frontier intelligence). Delegate high-volume parallel exploration, optimization loops, and multi-document forensics to the `swarm` CLI running `hybrid-best` on cheap/free models (`beam-free` by default, $0.00/token via Cheaper Inference).
+You are the **orchestrator** (frontier intelligence). Delegate high-volume parallel exploration, optimization loops, and multi-document forensics to the `swarm` CLI running `hybrid-best` on cheap/free models (by default, the free Cheaper Inference chat model with the highest 24-hour token volume).
 
 Run `swarm --help` for flags. If `swarm` is not on `PATH`, run `bun run /Users/yongebai/code/agent-swarms/src/cli.ts ...`.
 
@@ -26,7 +26,7 @@ Keep simple single-file edits, straightforward Q&A, or quick lookups directly in
    - Exit `0` = pass (10/10), non-zero = fail (0/10, stderr/stdout fed back to Round 2 teams).
    - For continuous optimization, print JSON on the last line of stdout:
      `{"passed": true, "score": 9.4, "feedback": "delay=1f, predAcc=81.5%, resim=484"}`
-3. **Launch `swarm run`** (defaults to `hybrid-best` on `beam-free`, fault-tolerant via `Promise.allSettled`):
+3. **Launch `swarm run`** (defaults to `hybrid-best` on the highest-ranked free chat model, fault-tolerant via `Promise.allSettled`):
 
 ```bash
 # Verifiable coding / optimization with executable verifier
@@ -48,6 +48,6 @@ swarm run \
 
 - `--swarm hybrid-best` *(default)*: Parallel small teams + Verified Leaderboard + adaptive Wave 0 Librarian. Best overall across weak and strong models.
 - `--swarm directed-librarian`: Force information-asymmetric exploration + Librarian pass.
-- `--swarm hierarchical-delegent --planner deepseek-v4.1-flash --model beam-free`: Stronger planner decomposing for cheaper workers.
-- `--model beam-free` *(default, free)*: High-reasoning model on Cheaper Inference. Alternatives: `deepseek-v4.1-flash`, `qwen3.7-flash`.
+- `--swarm hierarchical-delegent --planner deepseek-v4.1-flash`: Stronger planner decomposing for cheaper workers.
+- `swarm models` lists eligible free chat models in default selection order. Omit `--model` to use the first, or supply `--model ID` to pin a model.
 - Credentials are loaded automatically from `CHEAPER_INFERENCE_API_KEY` or `~/.config/agent-swarms/env`.

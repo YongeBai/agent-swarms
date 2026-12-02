@@ -10,6 +10,7 @@ import {
   hybridBestSwarm,
   parallelTeamsSwarm,
 } from "./index.ts";
+import { rankedFreeModels } from "./model-rankings.ts";
 import type { Swarm, SwarmTask } from "./types.ts";
 
 const SWARM_MAP: Record<string, Swarm> = {
@@ -26,14 +27,15 @@ function printHelp(): void {
 
 Usage:
   swarm run --prompt "TEXT" | --prompt-file PATH [options]
-  swarm list
+  swarm list               List swarm architectures
+  swarm models             List free chat models by 24-hour token volume
 
 Options for 'swarm run':
   --prompt TEXT          Task prompt inline
   --prompt-file PATH     Read task prompt from file (or '-' for stdin)
   --swarm NAME           Swarm architecture (default: hybrid-best)
                          Choices: ${Object.keys(SWARM_MAP).join(", ")}
-  --model ID             Worker model (default: beam-free)
+  --model ID             Worker model (default: highest-ranked free chat model)
   --planner ID           Planner/verifier model (default: same as --model)
   --verify-cmd CMD       Shell command to verify each candidate.
                          Receives candidate file path via $CANDIDATE_FILE (or replaces {file}).
@@ -157,6 +159,12 @@ async function main() {
     process.exit(0);
   }
 
+  if (cmd === "models") {
+    const models = await rankedFreeModels();
+    console.log(JSON.stringify({ ok: true, selected: models[0]?.id ?? null, models }, null, 2));
+    return;
+  }
+
   if (cmd !== "run") {
     console.error(`Unknown command '${cmd}'. Run 'swarm --help'.`);
     process.exit(2);
@@ -182,7 +190,8 @@ async function main() {
     process.exit(2);
   }
 
-  const workerModel = typeof flags.model === "string" ? flags.model : "beam-free";
+  const workerModel = typeof flags.model === "string" ? flags.model : (await rankedFreeModels())[0]?.id;
+  if (!workerModel) throw new Error("Cheaper Inference lists no free chat models. Use --model to select a model explicitly.");
   const plannerModel = typeof flags.planner === "string" ? flags.planner : workerModel;
   const verifyTimeout = typeof flags["verify-timeout"] === "string" ? Number(flags["verify-timeout"]) || 30_000 : 30_000;
 
