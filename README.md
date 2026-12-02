@@ -40,20 +40,27 @@ Tasks (`src/eval/hard_tasks.ts`):
 
 ```bash
 bun install
+bun link          # installs `swarm` globally on PATH
 
 # Set your Cheaper Inference API key (or save to ~/.config/agent-swarms/env with chmod 600)
 export CHEAPER_INFERENCE_API_KEY="ci_live_..."
 
-# Run the hard benchmark suite on beam-free
-bun run src/eval/hard_runner.ts
-bun run src/eval/hard_runner.ts --task netcode-v2
+# Run a swarm via CLI (defaults to hybrid-best on beam-free)
+swarm list
+swarm run --prompt "Solve X..." --verify-cmd "bun run verify.ts {file}" --out result.txt
+swarm run --prompt "Find every contradiction..." --docs-dir ./docs --out brief.md
 
-# Run the standard benchmark suite
-bun run bench beam-free beam-free
+# Run the hard benchmark suite on beam-free
+bun run bench:hard
+bun run bench:hard -- --task netcode-v2
 
 # Typecheck
 bun run typecheck
 ```
+
+## Agent Skill (Cursor, Claude Code, Codex/ChatGPT)
+
+The skill lives at `.agents/skills/agent-swarm/SKILL.md` (with `.claude/skills` and `.cursor/skills` symlinked to `../.agents/skills`). Globally installed to `~/.agents/skills/agent-swarm` and symlinked for Claude (`~/.claude/skills`), Cursor (`~/.cursor/skills/agent-swarm`), and Codex/ChatGPT (`~/.codex/skills/agent-swarm`).
 
 ## Library Usage
 

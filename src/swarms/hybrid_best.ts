@@ -111,7 +111,8 @@ export const hybridBestSwarm: Swarm = {
       .filter((x): x is PromiseFulfilledResult<{ team: (typeof teams)[number]; output: string; score: number; passed: boolean; feedback: string }> => x.status === "fulfilled")
       .map((x) => x.value);
     if (r1.length === 0) {
-      throw new Error("All Round 1 teams failed or timed out.");
+      const firstErr = r1Settled.find((x): x is PromiseRejectedResult => x.status === "rejected")?.reason;
+      throw new Error(`All Round 1 teams failed: ${firstErr instanceof Error ? firstErr.message : String(firstErr ?? "unknown")}`);
     }
 
     // Early exit if a team already passed the programmatic verifier target!

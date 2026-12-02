@@ -1,4 +1,7 @@
 node_modules/
+dist/
 results/
 .DS_Store
 *.env
+*.bun-build
+.*.bun-build
