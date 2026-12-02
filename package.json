@@ -1,0 +1,15 @@
+{
+  "name": "agent-swarms",
+  "version": "0.1.0",
+  "description": "Comparative implementation & evaluation of 5 agent swarm architectures using Cheaper Inference",
+  "type": "module",
+  "scripts": {
+    "bench": "bun run src/eval/runner.ts",
+    "bench:hard": "bun run src/eval/hard_runner.ts",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
